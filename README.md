@@ -35,7 +35,19 @@ By default notes go through the async mock REST API (bonus V). To use localStora
 VITE_NOTES_BACKEND=local npm run dev
 ```
 
-The mock keeps its data in its own localStorage key, so the two backends never share notes. To see the error states, add `?mockFailRate=0.5` (any value from 0 to 1) to the page URL: that share of requests fails, which shows "Couldn't save", or the load error with Retry and Continue without saving.
+The mock keeps its data in its own localStorage key, so the two backends never share notes.
+
+### Testing the error states
+
+The mock API can fail a share of its requests through the `mockFailRate` URL parameter, from 0 (never, the default) to 1 (always). It only affects the default mock backend, and it is read when the page loads, so reload after changing it.
+
+| To see                      | Open                                    | What happens |
+| --------------------------- | --------------------------------------- | ------------ |
+| The load error              | `http://localhost:3000/?mockFailRate=1` | Every request fails: the board shows "Couldn’t load your notes." Retry fails again; Continue without saving opens an editable board and the header shows "Not saving". |
+| A failed save               | `http://localhost:3000/?mockFailRate=0.5` | Half the requests fail. Reload until the board loads, then change a note: about every other change shows "Couldn't save", and the next change tries again. |
+| Retry recovering            | `http://localhost:3000/?mockFailRate=0.5`, then Retry on the load error | Retry soon succeeds and the saved notes appear. |
+
+Remove the parameter and reload to go back to normal; notes saved through the mock are kept.
 
 ## Features
 
