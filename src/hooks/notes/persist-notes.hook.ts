@@ -21,6 +21,13 @@ import type * as Storage from '../../types/storage.types';
  * @param options.notes - The board's current notes
  * @param options.onLoad - Receives the saved notes once loaded; must be stable
  * @returns The load and save status, and the two ways out of a failed load
+ *
+ * @example
+ * const { loadStatus, saveStatus, retryLoad, continueUnsaved } = usePersistNotes({
+ *   repository: notesRepository,
+ *   notes,
+ *   onLoad: loadNotes,
+ * });
  */
 export const usePersistNotes = ({
   repository,

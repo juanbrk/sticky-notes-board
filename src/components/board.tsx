@@ -10,6 +10,12 @@ import './board.css';
 import { NoteCard } from './note-card';
 import { TrashZone } from './trash-zone';
 
+// Defined once, not inline: React re-runs a callback ref whose identity changes,
+// so an inline one would pull focus back on every render.
+const focusOnMount = (element: HTMLElement | null) => {
+  element?.focus();
+};
+
 /**
  * Fixed-size board where dragging on empty space creates a note, with the
  * trash zone in its bottom-right corner. The live preview is written straight
@@ -136,7 +142,7 @@ export const Board = ({
         </p>
         <div className="board__load-error-actions">
           <button
-            ref={(button) => button?.focus()}
+            ref={focusOnMount}
             type="button"
             className="board__button board__button--primary"
             onClick={onRetryLoad}

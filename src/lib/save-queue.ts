@@ -37,7 +37,7 @@ export const createSaveQueue = <T>({
       await save(snapshot);
       return 'saved';
     } catch (error: unknown) {
-      console.error('Could not save the notes; they are kept in memory only.', error);
+      console.error('Could not save; the next change will try again.', error);
       return 'failed';
     }
   };
