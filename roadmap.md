@@ -1,10 +1,10 @@
 # Roadmap: Sticky Notes take-home
 
-How the assessment was planned and built: every feature in the order it shipped, the extras added on top of the brief, the decisions behind each one, the bugs found, and a timeline. Each feature was ticketed, planned, built in its own branch in small phases, reviewed, and merged through a pull request.
+How the assessment was planned and built: every feature in the order it shipped, the extras added on top of the brief, the decisions behind each one, the bugs found, and a timeline. From F1 on, each feature was ticketed, planned, built in its own branch in small phases, reviewed, and merged through a pull request; F0, the environment, was the first commit on `main`.
 
 ## Status legend
 
-`Not started` → `Ticketed` → `Planned` (plan approved) → `In progress` → `Pushed` (merged through a PR)
+`Not started` → `Ticketed` → `Planned` (plan approved) → `In progress` → `Pushed` (in `main`; through a PR from F1 on)
 
 ## Features
 

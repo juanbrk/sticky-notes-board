@@ -19,4 +19,4 @@ Dependency rules load from `dependencies.md` when `package.json` or the lockfile
 ## Worktrees and GitHub
 
 - Each feature lives in its own worktree and branch (`/worktree`), named `<type>/<slug>`: `feature`, `fix`, `impr`, `techDebt`.
-- The gitignored tracking files (`TICKET.md`, the memory files) are **copied** into a new worktree, so they diverge. `roadmap.md` is committed and travels with git like any other file. When a feature ends, the User pushes the branch and resolves any conflict on GitHub; nothing is merged by Claude.
+- The gitignored memory files are **copied** into a new worktree, so they diverge; `TICKET.md` is created fresh by `/worktree`. `roadmap.md` is committed and travels with git like any other file. When a feature ends, the User pushes the branch and resolves any conflict on GitHub; nothing is merged by Claude.

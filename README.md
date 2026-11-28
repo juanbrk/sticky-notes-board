@@ -59,7 +59,7 @@ Remove the parameter and reload to go back to normal; notes saved through the mo
 | 4. Remove a note               | Drag it onto the trash zone in the board's bottom-right corner; it highlights while a release would delete. |
 | I. Enter / edit text           | Double-click a note, or Tab to it. Enter, Esc, Tab or a click outside finishes; Shift+Enter adds a line. |
 | II. Bring to front             | Any press on a note raises it above the notes it overlaps.                                            |
-| III. Save to localStorage      | Run with `VITE_NOTES_BACKEND=local` (see below); notes are saved on every change and restored on page load. |
+| III. Save to localStorage      | Run with `VITE_NOTES_BACKEND=local` (see [above](#where-notes-are-saved)); notes are saved on every change and restored on page load. |
 | IV. Note colors                | Pick one of the five swatches on a note.                                                               |
 | V. Save to an async mock REST API | On by default: an in-app mock server answers after a 300-900 ms delay. The header shows Saving… / Saved / Couldn't save. |
 
@@ -69,7 +69,7 @@ Esc cancels any drag in progress: a moved or resized note goes back to where it 
 
 - **No ready-made UI.** No component, drag-and-drop or resize libraries; the only runtime dependencies are `react` and `react-dom`. Styling is plain CSS.
 - **One pure reducer** (`useReducer` with typed actions, no state library) owns the notes. It is unit-tested without React.
-- **Drags do not render.** While the pointer moves, positions are written straight to the DOM; the state changes once, on release. Unchanged notes keep their object identity, so only the card that changed re-renders.
+- **Drags do not render.** While the pointer moves, positions are written straight to the DOM; the new position or size is committed to the state once, on release. Unchanged notes keep their object identity, so only the card that changed re-renders.
 - **Storage sits behind an async contract** with two implementations (mock REST API and localStorage), so the UI never knows where notes are kept. Everything read back is validated before it reaches the state, and saves run one at a time with only the newest waiting.
 
 How the pieces fit is described in [`docs/architecture.md`](docs/architecture.md).
