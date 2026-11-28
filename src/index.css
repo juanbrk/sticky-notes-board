@@ -12,8 +12,13 @@
 
   /* The spinner appears only when loading is slow enough to notice. */
   --delay-board-loading: 200ms;
+  /* How long "Saved" stays on screen before it has faded out. */
+  --duration-saved-fade: 2s;
 
   --color-text: #2b2a27;
+  --color-text-muted: #5f5d57;
+  /* The same red as the armed trash: one warning color across the app. */
+  --color-status-warning: #b42318;
   --color-page-bg: #e9e7e1;
   --color-board-bg: #fbfaf7;
   --color-board-border: #c8c4b9;

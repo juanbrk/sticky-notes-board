@@ -35,10 +35,35 @@ export type NotesPayloadReadResult =
   | { status: 'valid'; notes: readonly Notes.Note[]; droppedCount: number }
   | { status: 'invalid'; issue: NotesPayloadIssue };
 
-// 3. Hook options and state
+// 3. Save queue
+
+/** What a save queue reports: a save is under way, or how the newest one ended. */
+export type SaveQueueStatus = 'saving' | 'saved' | 'failed';
+
+export interface SaveQueueOptions<T> {
+  /** Writes one snapshot; a rejection (or a throw) counts as a failed save. */
+  save: (snapshot: T) => Promise<void>;
+  onStatusChange: (status: SaveQueueStatus) => void;
+}
+
+export interface SaveQueue<T> {
+  /** Asks for `snapshot` to be saved after every save already under way. */
+  enqueue: (snapshot: T) => void;
+}
+
+// 4. Props
+
+export interface SaveStatusProps {
+  status: NotesSaveStatus;
+}
+
+// 5. Hook options and state
 
 /** `failed` means the storage could not be read: the board then runs in memory only and never saves. */
 export type NotesLoadStatus = 'loading' | 'loaded' | 'failed';
+
+/** `idle` until the first change is saved; then the newest save's state. */
+export type NotesSaveStatus = 'idle' | SaveQueueStatus;
 
 export interface PersistNotesOptions {
   repository: NotesRepository;
@@ -49,4 +74,5 @@ export interface PersistNotesOptions {
 /** What `usePersistNotes` exposes. */
 export interface NotesPersistence {
   isLoading: boolean;
+  saveStatus: NotesSaveStatus;
 }

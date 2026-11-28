@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type * as Notes from '../types/notes.types';
 import * as NotesStorageUtils from './notes-storage.helpers';
@@ -162,6 +162,39 @@ describe('readNotesPayload', () => {
     const result = NotesStorageUtils.readNotesPayload(payloadOf(notes));
 
     expect(result).toEqual({ status: 'valid', notes, droppedCount: 0 });
+  });
+});
+
+describe('toLoadedNotes', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('opens an empty board when nothing was saved, without a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(NotesStorageUtils.toLoadedNotes({ status: 'empty' })).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('loads valid notes, warning only when some were dropped', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(
+      NotesStorageUtils.toLoadedNotes({ status: 'valid', notes: [NOTE], droppedCount: 0 })
+    ).toEqual([NOTE]);
+    expect(warn).not.toHaveBeenCalled();
+    expect(
+      NotesStorageUtils.toLoadedNotes({ status: 'valid', notes: [NOTE], droppedCount: 2 })
+    ).toEqual([NOTE]);
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('degrades an unusable payload to an empty board with a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(NotesStorageUtils.toLoadedNotes({ status: 'invalid', issue: 'version' })).toEqual([]);
+    expect(warn).toHaveBeenCalledOnce();
   });
 });
 

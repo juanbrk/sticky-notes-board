@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { createSaveQueue } from '../../lib/save-queue';
 import type * as Notes from '../../types/notes.types';
 import type * as Storage from '../../types/storage.types';
 
@@ -11,13 +12,14 @@ import type * as Storage from '../../types/storage.types';
  * must not wipe what the storage still holds.
  *
  * StrictMode runs the load effect twice on mount; both runs share one load
- * promise, so storage is read once. Saves run one after another, so a slow
- * earlier save can never land after a later one.
+ * promise, so storage is read once. Saves go through a save queue: one at a
+ * time, only the newest waiting, so a slow earlier save can never land after
+ * a later one and rapid changes never pile up requests.
  *
  * @param options.repository - Where notes are kept; must keep the same identity across renders
  * @param options.notes - The board's current notes
  * @param options.onLoad - Receives the saved notes once loaded; must be stable
- * @returns Whether the saved notes are still loading
+ * @returns Whether the saved notes are still loading, and the newest save's status
  */
 export const usePersistNotes = ({
   repository,
@@ -25,12 +27,20 @@ export const usePersistNotes = ({
   onLoad,
 }: Storage.PersistNotesOptions): Storage.NotesPersistence => {
   const [status, setStatus] = useState<Storage.NotesLoadStatus>('loading');
+  const [saveStatus, setSaveStatus] = useState<Storage.NotesSaveStatus>('idle');
   const loadRef = useRef<Promise<readonly Notes.Note[]> | null>(null);
   // A later effect run must not replay the old snapshot over newer edits.
   const hasHandledLoadRef = useRef(false);
-  // The notes the storage already holds: the loaded ones, then the last saved.
+  // The notes the storage holds or will hold: the loaded ones, then the last queued.
   const lastSyncedNotesRef = useRef<readonly Notes.Note[] | null>(null);
-  const saveQueueRef = useRef<Promise<void> | null>(null);
+  const saveQueue = useMemo(
+    () =>
+      createSaveQueue<readonly Notes.Note[]>({
+        save: (snapshot) => repository.save(snapshot),
+        onStatusChange: setSaveStatus,
+      }),
+    [repository]
+  );
 
   useEffect(() => {
     let isCancelled = false;
@@ -58,12 +68,8 @@ export const usePersistNotes = ({
     const isSaveNeeded = status === 'loaded' && notes !== lastSyncedNotesRef.current;
     if (!isSaveNeeded) return;
     lastSyncedNotesRef.current = notes;
-    saveQueueRef.current = (saveQueueRef.current ?? Promise.resolve())
-      .then(() => repository.save(notes))
-      .catch((error: unknown) => {
-        console.error('Could not save the notes; they are kept in memory only.', error);
-      });
-  }, [status, notes, repository]);
+    saveQueue.enqueue(notes);
+  }, [status, notes, saveQueue]);
 
-  return { isLoading: status === 'loading' };
+  return { isLoading: status === 'loading', saveStatus };
 };

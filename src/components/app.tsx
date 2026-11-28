@@ -1,11 +1,12 @@
 import { useNotesReducer } from '../hooks/notes/notes-reducer.hook';
 import { usePersistNotes } from '../hooks/notes/persist-notes.hook';
-import { createLocalStorageNotesRepository } from '../lib/local-storage-notes.repository';
+import { createNotesRepository } from '../lib/notes-repository';
 import './app.css';
 import { Board } from './board';
+import { SaveStatus } from './save-status';
 
-// The one place that knows where notes are kept; swapping storage changes only this line.
-const notesRepository = createLocalStorageNotesRepository();
+// The one place that picks where notes are kept; swapping storage changes only this line.
+const notesRepository = createNotesRepository(import.meta.env.VITE_NOTES_BACKEND);
 
 /** Root of the app: owns the notes store, keeps it saved, and hands it to the board. */
 export const App = () => {
@@ -20,11 +21,18 @@ export const App = () => {
     setNoteText,
     loadNotes,
   } = useNotesReducer();
-  const { isLoading } = usePersistNotes({ repository: notesRepository, notes, onLoad: loadNotes });
+  const { isLoading, saveStatus } = usePersistNotes({
+    repository: notesRepository,
+    notes,
+    onLoad: loadNotes,
+  });
 
   return (
     <main className="app">
-      <h1 className="app__title">Sticky Notes</h1>
+      <header className="app__header">
+        <h1 className="app__title">Sticky Notes</h1>
+        <SaveStatus status={saveStatus} />
+      </header>
       <Board
         notes={notes}
         isLoading={isLoading}
