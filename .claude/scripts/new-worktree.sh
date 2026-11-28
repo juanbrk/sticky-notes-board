@@ -22,7 +22,6 @@ BASE_BRANCH="main"
 # so each worktree owns its copy (conflicts are resolved on GitHub, by the User).
 LOCAL_FILES=(
   ".claude/settings.local.json"
-  "roadmap.md"
   ".claude/memory/memory-decisions.md"
   ".claude/memory/memory-sessions.md"
   "docs/assessment-brief.md"

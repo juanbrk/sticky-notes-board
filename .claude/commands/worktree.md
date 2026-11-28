@@ -4,7 +4,7 @@ Sets up an isolated git worktree ready to work in:
 
 - Creates the branch from `main` and the worktree directory (sibling of this repo)
 - Runs `npm ci`
-- Copies the gitignored local files: `.claude/settings.local.json`, `roadmap.md`, `.claude/memory/memory-decisions.md`, `.claude/memory/memory-sessions.md`, and the `.claude/skills/` folder (personal tooling, never pushed)
+- Copies the gitignored local files: `.claude/settings.local.json`, `.claude/memory/memory-decisions.md`, `.claude/memory/memory-sessions.md`, `docs/assessment-brief.md`, and the `.claude/skills/` folder (personal tooling, never pushed)
 - Opens the worktree in a new VSCode window
 - Saves the ticket as `TICKET.md` in the worktree root (6-section schema)
 

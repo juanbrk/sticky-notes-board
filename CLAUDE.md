@@ -21,7 +21,7 @@ Always run `npm run lint` and `npm run type-check`. `npm run format:check` and `
 
 - **Every session**: `core/hard-walls.md`, `core/workflow.md`.
 - **By file path** (`paths:` frontmatter, loads when a matching `src/` file is read or edited): `conventions/*`. `core/dependencies.md` loads on `package.json` or the lockfile.
-- **Tracking files** (gitignored, not auto-loaded): `roadmap.md` (whole-assessment roadmap), `.claude/memory/memory-decisions.md`, `.claude/memory/memory-sessions.md`.
+- **Tracking files** (not auto-loaded): `roadmap.md` (whole-assessment roadmap, committed), plus the gitignored `.claude/memory/memory-decisions.md` and `.claude/memory/memory-sessions.md`.
 - **Branch review**: `/audit-pr` (`.claude/skills/audit-pr/`) runs the mechanical checks and the rules per changed file.
 
 ## Feature flow (per ticket; the User picks which ticket to start)
