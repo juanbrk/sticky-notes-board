@@ -17,12 +17,16 @@ import { TrashZone } from './trash-zone';
  * changes once, on release. Notes are painted by their `z`, always beneath the
  * preview and the trash; their rendered order never changes. The board also
  * knows which note, if any, is being edited, so only one note is in edit mode
- * at a time. While the saved notes load, an overlay takes every press, so
- * nothing drawn meanwhile can be replaced by the loaded notes.
+ * at a time. Until the saved notes are loaded (or the user chose to continue
+ * without them), an overlay takes every press, so nothing drawn meanwhile can
+ * be replaced by the loaded notes. If the load fails, the overlay offers Retry
+ * and Continue without saving instead of an empty board.
  */
 export const Board = ({
   notes,
-  isLoading,
+  loadStatus,
+  onRetryLoad,
+  onContinueUnsaved,
   onCreateNote,
   onMoveNote,
   onResizeNote,
@@ -111,22 +115,63 @@ export const Board = ({
     onCancel: handleDragCancel,
   });
 
+  const isInteractive = loadStatus === 'loaded' || loadStatus === 'memoryOnly';
+
   const renderLoadingOverlay = () => (
-    <div className="board__loading" role="status">
-      <span className="board__spinner" aria-hidden />
-      <span className="board__loading-label">Loading notes…</span>
+    <div className="board__overlay" role="status">
+      <div className="board__loading">
+        <span className="board__spinner" aria-hidden />
+        <span className="board__loading-label">Loading notes…</span>
+      </div>
     </div>
   );
 
-  // No drag handlers while loading: a press on the overlay bubbles up to the
-  // board and would otherwise start drawing a note.
+  // Retry takes focus when the error appears, so a keyboard user can answer at once.
+  const renderLoadErrorOverlay = () => (
+    <div className="board__overlay">
+      <div className="board__load-error" role="alert">
+        <p className="board__load-error-title">Couldn’t load your notes.</p>
+        <p className="board__load-error-detail">
+          Try again, or continue with an empty board that won’t be saved.
+        </p>
+        <div className="board__load-error-actions">
+          <button
+            ref={(button) => button?.focus()}
+            type="button"
+            className="board__button board__button--primary"
+            onClick={onRetryLoad}
+          >
+            Retry
+          </button>
+          <button type="button" className="board__button" onClick={onContinueUnsaved}>
+            Continue without saving
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderOverlay = () => {
+    switch (loadStatus) {
+      case 'loading':
+        return renderLoadingOverlay();
+      case 'failed':
+        return renderLoadErrorOverlay();
+      case 'loaded':
+      case 'memoryOnly':
+        return null;
+    }
+  };
+
+  // No drag handlers until interactive: a press on the overlay bubbles up to
+  // the board and would otherwise start drawing a note.
   return (
     <div
       ref={boardRef}
       className="board"
       style={BOARD_SIZE}
-      aria-busy={isLoading}
-      {...(isLoading ? {} : dragHandlers)}
+      aria-busy={loadStatus === 'loading'}
+      {...(isInteractive ? dragHandlers : {})}
     >
       <div className="board__notes">
         {notes.map((note) => (
@@ -148,7 +193,7 @@ export const Board = ({
       </div>
       <div ref={previewRef} className="board__preview" aria-hidden hidden />
       <TrashZone ref={trashRef} />
-      {isLoading && renderLoadingOverlay()}
+      {renderOverlay()}
     </div>
   );
 };

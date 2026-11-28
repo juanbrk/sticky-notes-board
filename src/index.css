@@ -2,12 +2,13 @@
   --radius-board: 4px;
   --radius-note: 2px;
   --radius-trash: 6px;
+  --radius-button: 4px;
 
   /* The trash is drawn above every note, so a note can never hide it. It holds
      however high a note's z grows because the notes share one stacking context
      (.board__notes in board.css). */
   --z-trash: 1;
-  /* Above the trash too: while notes load, nothing on the board takes a press. */
+  /* Above the trash too: until notes load, nothing on the board takes a press. */
   --z-board-loading: 2;
 
   /* The spinner appears only when loading is slow enough to notice. */
@@ -42,6 +43,10 @@
   --color-note-toolbar-bg: rgb(255 255 255 / 72%);
   --color-swatch-border: rgb(0 0 0 / 30%);
   --color-focus: #1a5fd1;
+  --color-button-hover-bg: #f1efe9;
+  --color-button-primary-bg: #2b2a27;
+  --color-button-primary-hover-bg: #45433e;
+  --color-button-primary-text: #fbfaf7;
 
   --shadow-note: 0 1px 2px rgb(0 0 0 / 14%), 0 4px 10px rgb(0 0 0 / 10%);
   --shadow-note-dragging: 0 2px 4px rgb(0 0 0 / 16%), 0 10px 24px rgb(0 0 0 / 18%);

@@ -59,11 +59,15 @@ export interface SaveStatusProps {
 
 // 5. Hook options and state
 
-/** `failed` means the storage could not be read: the board then runs in memory only and never saves. */
-export type NotesLoadStatus = 'loading' | 'loaded' | 'failed';
+/**
+ * `failed`: the storage could not be read; the board waits for Retry or
+ * Continue without saving. `memoryOnly`: the user chose to continue; the board
+ * is editable but never saves, so the unread storage is never overwritten.
+ */
+export type NotesLoadStatus = 'loading' | 'loaded' | 'failed' | 'memoryOnly';
 
-/** `idle` until the first change is saved; then the newest save's state. */
-export type NotesSaveStatus = 'idle' | SaveQueueStatus;
+/** `idle` until the first change is saved, then the newest save's state; `off` when the board runs in memory only. */
+export type NotesSaveStatus = 'idle' | SaveQueueStatus | 'off';
 
 export interface PersistNotesOptions {
   repository: NotesRepository;
@@ -73,6 +77,10 @@ export interface PersistNotesOptions {
 
 /** What `usePersistNotes` exposes. */
 export interface NotesPersistence {
-  isLoading: boolean;
+  loadStatus: NotesLoadStatus;
   saveStatus: NotesSaveStatus;
+  /** Reads the storage again; does nothing unless the load failed. */
+  retryLoad: () => void;
+  /** Gives up on the saved notes: the board becomes editable and never saves. Does nothing unless the load failed. */
+  continueUnsaved: () => void;
 }

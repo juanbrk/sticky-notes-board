@@ -10,7 +10,8 @@
   animation: save-status-fade var(--duration-saved-fade) ease-in forwards;
 }
 
-.save-status[data-status='failed'] {
+.save-status[data-status='failed'],
+.save-status[data-status='off'] {
   font-weight: 600;
   color: var(--color-status-warning);
 }

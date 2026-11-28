@@ -21,7 +21,7 @@ export const App = () => {
     setNoteText,
     loadNotes,
   } = useNotesReducer();
-  const { isLoading, saveStatus } = usePersistNotes({
+  const { loadStatus, saveStatus, retryLoad, continueUnsaved } = usePersistNotes({
     repository: notesRepository,
     notes,
     onLoad: loadNotes,
@@ -35,7 +35,9 @@ export const App = () => {
       </header>
       <Board
         notes={notes}
-        isLoading={isLoading}
+        loadStatus={loadStatus}
+        onRetryLoad={retryLoad}
+        onContinueUnsaved={continueUnsaved}
         onCreateNote={createNote}
         onMoveNote={moveNote}
         onResizeNote={resizeNote}
