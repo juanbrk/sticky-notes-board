@@ -1,0 +1,29 @@
+.save-status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* Restarts on every save: each one passes through "saving" first, so the
+   attribute changes and the animation runs again. */
+.save-status[data-status='saved'] {
+  animation: save-status-fade var(--duration-saved-fade) ease-in forwards;
+}
+
+.save-status[data-status='failed'],
+.save-status[data-status='off'] {
+  font-weight: 600;
+  color: var(--color-status-warning);
+}
+
+/* Held, then faded in the last part: long enough to read, quiet afterwards. */
+@keyframes save-status-fade {
+  0%,
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

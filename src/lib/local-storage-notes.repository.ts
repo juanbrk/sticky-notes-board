@@ -1,5 +1,4 @@
 import * as NotesStorageUtils from '../helpers/notes-storage.helpers';
-import type * as Notes from '../types/notes.types';
 import type * as Storage from '../types/storage.types';
 
 export const NOTES_STORAGE_KEY = 'sticky-notes';
@@ -21,26 +20,14 @@ export const NOTES_STORAGE_KEY = 'sticky-notes';
 export const createLocalStorageNotesRepository = (
   key = NOTES_STORAGE_KEY
 ): Storage.NotesRepository => ({
-  load: () => Promise.resolve().then(() => readSavedNotes(key)),
+  load: () =>
+    Promise.resolve().then(() =>
+      NotesStorageUtils.toLoadedNotes(
+        NotesStorageUtils.readNotesPayload(window.localStorage.getItem(key))
+      )
+    ),
   save: (notes) =>
     Promise.resolve().then(() => {
       window.localStorage.setItem(key, NotesStorageUtils.writeNotesPayload(notes));
     }),
 });
-
-/** A payload that cannot be used degrades to an empty board with one warning; it never throws. */
-const readSavedNotes = (key: string): readonly Notes.Note[] => {
-  const result = NotesStorageUtils.readNotesPayload(window.localStorage.getItem(key));
-  switch (result.status) {
-    case 'empty':
-      return [];
-    case 'valid':
-      if (result.droppedCount > 0) {
-        console.warn(`Dropped ${result.droppedCount} invalid saved note(s); the rest loaded.`);
-      }
-      return result.notes;
-    case 'invalid':
-      console.warn(`Ignored the saved notes (invalid ${result.issue}); opening an empty board.`);
-      return [];
-  }
-};

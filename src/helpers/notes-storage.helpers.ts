@@ -83,6 +83,33 @@ export const readNotesPayload = (json: string | null): Storage.NotesPayloadReadR
 };
 
 /**
+ * Turns what reading a payload found into the notes to open the board with.
+ * A payload that cannot be used degrades to an empty board with one warning;
+ * it never throws. Shared by every repository, so bad data degrades the same
+ * way whichever storage it came from.
+ *
+ * @param result - What `readNotesPayload` found
+ * @returns The notes to load, possibly none
+ *
+ * @example
+ * toLoadedNotes({ status: 'invalid', issue: 'json' }); // [] and a warning
+ */
+export const toLoadedNotes = (result: Storage.NotesPayloadReadResult): readonly Notes.Note[] => {
+  switch (result.status) {
+    case 'empty':
+      return [];
+    case 'valid':
+      if (result.droppedCount > 0) {
+        console.warn(`Dropped ${result.droppedCount} invalid saved note(s); the rest loaded.`);
+      }
+      return result.notes;
+    case 'invalid':
+      console.warn(`Ignored the saved notes (invalid ${result.issue}); opening an empty board.`);
+      return [];
+  }
+};
+
+/**
  * Serializes the whole board into the versioned payload `readNotesPayload` reads.
  *
  * @param notes - Every note on the board

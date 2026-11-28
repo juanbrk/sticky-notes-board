@@ -2,6 +2,7 @@ import type { Ref, RefObject } from 'react';
 
 import type { NOTE_COLORS } from '../lib/note-colors.constants';
 import type * as Geometry from './geometry.types';
+import type * as Storage from './storage.types';
 
 // 1. Entities
 
@@ -39,8 +40,10 @@ export interface NoteColorPickerProps {
 
 export interface BoardProps {
   notes: readonly Note[];
-  /** While the saved notes load, the board is disabled and shows a spinner. */
-  isLoading: boolean;
+  /** The board takes input only once loaded or in memory only; otherwise an overlay covers it. */
+  loadStatus: Storage.NotesLoadStatus;
+  onRetryLoad: () => void;
+  onContinueUnsaved: () => void;
   /** Returns the new note's id. */
   onCreateNote: (rect: Geometry.Rect) => string;
   onMoveNote: (id: string, position: Geometry.Point2d) => void;

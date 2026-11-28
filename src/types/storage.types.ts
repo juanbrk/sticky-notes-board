@@ -35,10 +35,39 @@ export type NotesPayloadReadResult =
   | { status: 'valid'; notes: readonly Notes.Note[]; droppedCount: number }
   | { status: 'invalid'; issue: NotesPayloadIssue };
 
-// 3. Hook options and state
+// 3. Save queue
 
-/** `failed` means the storage could not be read: the board then runs in memory only and never saves. */
-export type NotesLoadStatus = 'loading' | 'loaded' | 'failed';
+/** What a save queue reports: a save is under way, or how the newest one ended. */
+export type SaveQueueStatus = 'saving' | 'saved' | 'failed';
+
+export interface SaveQueueOptions<T> {
+  /** Writes one snapshot; a rejection (or a throw) counts as a failed save. */
+  save: (snapshot: T) => Promise<void>;
+  onStatusChange: (status: SaveQueueStatus) => void;
+}
+
+export interface SaveQueue<T> {
+  /** Asks for `snapshot` to be saved after every save already under way. */
+  enqueue: (snapshot: T) => void;
+}
+
+// 4. Props
+
+export interface SaveStatusProps {
+  status: NotesSaveStatus;
+}
+
+// 5. Hook options and state
+
+/**
+ * `failed`: the storage could not be read; the board waits for Retry or
+ * Continue without saving. `memoryOnly`: the user chose to continue; the board
+ * is editable but never saves, so the unread storage is never overwritten.
+ */
+export type NotesLoadStatus = 'loading' | 'loaded' | 'failed' | 'memoryOnly';
+
+/** `idle` until the first change is saved, then the newest save's state; `off` when the board runs in memory only. */
+export type NotesSaveStatus = 'idle' | SaveQueueStatus | 'off';
 
 export interface PersistNotesOptions {
   repository: NotesRepository;
@@ -48,5 +77,10 @@ export interface PersistNotesOptions {
 
 /** What `usePersistNotes` exposes. */
 export interface NotesPersistence {
-  isLoading: boolean;
+  loadStatus: NotesLoadStatus;
+  saveStatus: NotesSaveStatus;
+  /** Reads the storage again; does nothing unless the load failed. */
+  retryLoad: () => void;
+  /** Gives up on the saved notes: the board becomes editable and never saves. Does nothing unless the load failed. */
+  continueUnsaved: () => void;
 }
